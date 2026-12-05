@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<title>Poker Nights</title>
+
+<style>
+:root {
+  --felt: #0b3d2e;
+  --felt-dark: #072b20;
+  --card: #10382b;
+  --card-2: #144434;
+  --text: #eaf6ef;
+  --muted: #a8c9b8;
+  --green: #22c55e;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --black: #111827;
+  --white: #f8fafc;
+  --border: rgba(255,255,255,.12);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background:
+    radial-gradient(circle at 20% 10%, #12523d 0%, transparent 45%),
+    radial-gradient(circle at 85% 90%, #0e4433 0%, transparent 40%),
+    var(--felt-dark);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 88px;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 16px;
+  background: linear-gradient(180deg, rgba(7,43,32,.98), rgba(7,43,32,.86));
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+
+.header-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, var(--white) 0 5px, transparent 6px),
+    conic-gradient(var(--red) 0 25%, var(--white) 25% 50%, var(--blue) 50% 75%, var(--black) 75%);
+  border: 3px solid var(--white);
+  box-shadow: 0 3px 12px rgba(0,0,0,.45);
+}
+
+.logout {
+  width: auto;
+  margin: 0;
+  padding: 9px 13px;
+  font-size: 13px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.1);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+main {
+  padding: 16px 14px 20px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.card {
+  background: linear-gradient(160deg, var(--card), var(--card-2));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.25);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+.card h3 {
+  margin: 18px 0 8px;
+  font-size: 14px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .7px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: #0d3327;
+  color: var(--text);
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(34,197,94,.16);
+}
+
+select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) calc(50% - 3px),
+    calc(100% - 14px) calc(50% - 3px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 42px;
+}
+
+select option {
+  background: #0b3d2e;
+  color: var(--text);
+}
+
+button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #052e21;
+  background: linear-gradient(135deg, #4ade80, #22c55e);
+  box-shadow: 0 6px 18px rgba(34,197,94,.22);
+}
+
+button.secondary {
+  background: rgba(255,255,255,.1);
+  color: var(--text);
+  box-shadow: none;
+  border: 1px solid var(--border);
+}
+
+button.danger {
+  background: rgba(239,68,68,.15);
+  color: #fca5a5;
+  border: 1px solid rgba(239,68,68,.35);
+  box-shadow: none;
+}
+
+button.small {
+  width: auto;
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid var(--border);
+}
+
+.switch {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: #334155;
+  transition: .2s;
+  flex: 0 0 auto;
+}
+
+.switch.on {
+  background: var(--green);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: white;
+  transition: .2s;
+}
+
+.switch.on::after {
+  transform: translateX(22px);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--border);
+}
+
+.item strong {
+  font-size: 15px;
+}
+
+.item small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.amount-pos {
+  color: var(--green);
+  font-weight: 800;
+}
+
+.amount-neg {
+  color: #f87171;
+  font-weight: 800;
+}
+
+.amount-zero {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badge.bank {
+  background: rgba(59,130,246,.18);
+  color: #93c5fd;
+}
+
+.badge.open {
+  background: rgba(34,197,94,.18);
+  color: #86efac;
+}
+
+.badge.closed {
+  background: rgba(148,163,184,.18);
+  color: #cbd5e1;
+}
+
+.badge.win {
+  background: rgba(250,204,21,.18);
+  color: #fde047;
+}
+
+.empty {
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.05);
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.transfer {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(59,130,246,.12);
+  border: 1px solid rgba(59,130,246,.3);
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(7,43,32,.97);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+}
+
+nav button {
+  margin: 0;
+  padding: 8px 2px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+nav button span {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 3px;
+}
+
+nav button.active {
+  color: var(--green);
+  background: rgba(34,197,94,.1);
+}
+
+nav button.locked {
+  opacity: .4;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.toast {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: 92px;
+  z-index: 50;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #052e21;
+  border: 1px solid rgba(34,197,94,.45);
+  color: #bbf7d0;
+  font-size: 14px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: .25s;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.error-text {
+  color: #fca5a5;
+  font-size: 13px;
+  margin-top: 8px;
+  white-space: pre-wrap;
+}
+
+.notice {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(59,130,246,.12);
+  border: 1px solid rgba(59,130,246,.3);
+  color: #bfdbfe;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="chip"></div>
+      Poker Nights
+    </div>
+    <button id="logout-button" class="logout hidden">Esci</button>
+  </div>
+</header>
+
+<main>
+  <section id="page-login">
+    <div class="card">
+      <h2>Accedi per gestire le serate</h2>
+
+      <p class="notice">
+        Senza accesso puoi consultare solo le statistiche. Per aggiungere utenti, sessioni o operazioni devi effettuare l’accesso.
+      </p>
+
+      <label>Email</label>
+      <input id="login-email" type="email" autocomplete="email" placeholder="email@example.com">
+
+      <label>Password</label>
+      <input id="login-password" type="password" autocomplete="current-password" placeholder="Password">
+
+      <button id="login-button">Accedi</button>
+      <div id="login-error" class="error-text"></div>
+    </div>
+  </section>
+
+  <section id="page-operations" class="hidden">
+    <div class="card">
+      <h2>Aggiungi operazione</h2>
+
+      <label>Sessione</label>
+      <select id="op-session"></select>
+
+      <label>Importo fiches acquistate (€)</label>
+      <input id="op-amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+
+      <label>Acquirente</label>
+      <select id="op-buyer"></select>
+
+      <div class="toggle" id="bank-toggle">
+        <div>
+          <strong>Venditore: Banco</strong>
+          <small>Attivalo se le fiches sono state vendute dal banco</small>
+        </div>
+        <div class="switch" id="bank-switch"></div>
+      </div>
+
+      <div id="seller-box">
+        <label>Venditore</label>
+        <select id="op-seller"></select>
+      </div>
+
+      <button id="save-operation">Invia operazione</button>
+      <div id="operation-error" class="error-text"></div>
+    </div>
+
+    <div class="card">
+      <h2>Registra vincita</h2>
+
+      <p class="notice">
+        La vincita viene presa dal Banco: il giocatore riceve <b>+X €</b> e il Banco riceve <b>-X €</b>.
+      </p>
+
+      <label>Sessione</label>
+      <select id="win-session"></select>
+
+      <label>Giocatore vincitore</label>
+      <select id="win-player"></select>
+
+      <label>Importo vinto (€)</label>
+      <input id="win-amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+
+      <button id="save-win">Registra vincita</button>
+      <div id="win-error" class="error-text"></div>
+    </div>
+
+    <div class="card">
+      <h2>Registra bonifico / saldo</h2>
+
+      <p class="notice">
+        Usala quando un giocatore paga effettivamente un altro giocatore. Il debitore riceve <b>+X €</b> e il creditore riceve <b>-X €</b>.
+      </p>
+
+      <label>Sessione</label>
+      <select id="payment-session"></select>
+
+      <label>Chi paga</label>
+      <select id="payment-payer"></select>
+
+      <label>Chi riceve</label>
+      <select id="payment-receiver"></select>
+
+      <label>Importo bonifico (€)</label>
+      <input id="payment-amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+
+      <button id="save-payment">Registra bonifico</button>
+      <div id="payment-error" class="error-text"></div>
+    </div>
+
+    <div class="card">
+      <h2>Debiti di sessione</h2>
+
+      <label>Seleziona sessione</label>
+      <select id="session-debt-select"></select>
+
+      <div id="session-balances"></div>
+      <div id="session-settlement"></div>
+    </div>
+
+    <div class="card">
+      <h2>Ultime operazioni</h2>
+      <div id="recent-operations" class="list"></div>
+    </div>
+  </section>
+
+  <section id="page-settings" class="hidden">
+    <div class="card">
+      <h2>Nuovo utente</h2>
+
+      <label>Nome</label>
+      <input id="user-name" placeholder="Es. Marco">
+
+      <label>Data di ingresso</label>
+      <input id="user-joined" type="date">
+
+      <button id="save-user">Crea utente</button>
+    </div>
+
+    <div class="card">
+      <h2>Nuova sessione</h2>
+
+      <button id="quick-session" class="secondary">Avvia sessione adesso</button>
+
+      <label>Data e ora inizio</label>
+      <input id="session-start" type="datetime-local">
+
+      <label>Data e ora fine</label>
+      <input id="session-end" type="datetime-local">
+
+      <label>Giocatori</label>
+      <div id="new-session-players"></div>
+
+      <button id="save-session">Crea sessione</button>
+    </div>
+
+    <div class="card">
+      <h2>Modifica sessione</h2>
+
+      <label>Sessione</label>
+      <select id="edit-session-select"></select>
+
+      <div id="edit-session-box" class="hidden">
+        <label>Data e ora inizio</label>
+        <input id="edit-start" type="datetime-local">
+
+        <label>Data e ora fine</label>
+        <input id="edit-end" type="datetime-local">
+
+        <label>Giocatori</label>
+        <div id="edit-session-players"></div>
+
+        <button id="update-session">Salva modifiche</button>
+        <button id="close-session" class="secondary">Chiudi sessione</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-debts" class="hidden">
+    <div class="card">
+      <h2>Saldo storico</h2>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 12px;">
+        Acquisto fiches: acquirente <b>-X €</b>, venditore <b>+X €</b>.<br>
+        Vincita: giocatore <b>+X €</b>, Banco <b>-X €</b>.<br>
+        Bonifico: chi paga <b>+X €</b>, chi riceve <b>-X €</b>.
+      </p>
+      <div id="global-balances" class="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Saldi rapidi consigliati</h2>
+      <div id="global-settlement"></div>
+    </div>
+  </section>
+
+  <section id="page-stats" class="hidden">
+    <div class="card">
+      <h2>Classifica soldi</h2>
+      <div id="money-ranking" class="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Classifica presenze</h2>
+      <div id="attendance-ranking" class="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>Storico sessioni</h2>
+      <div id="session-history" class="list"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-page="operations" class="locked"><span>🃏</span>Operazioni</button>
+  <button data-page="settings" class="locked"><span>⚙️</span>Impostazioni</button>
+  <button data-page="debts" class="locked"><span>💸</span>Debiti</button>
+  <button data-page="stats" class="active"><span>📊</span>Statistiche</button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
+  onSnapshot, serverTimestamp, Timestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDPfhEyLVDFc7SKw1b2aJSIjEv2xlF4a0w",
+  authDomain: "pokernights-f0d7d.firebaseapp.com",
+  projectId: "pokernights-f0d7d",
+  storageBucket: "pokernights-f0d7d.firebasestorage.app",
+  messagingSenderId: "1030480224646",
+  appId: "1:1030480224646:web:b45783ba2f611d6d6c0c07"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const usersCol = collection(db, "users");
+const sessionsCol = collection(db, "sessions");
+const operationsCol = collection(db, "operations");
+
+let users = [];
+let sessions = [];
+let operations = [];
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function euro(value) {
+  return new Intl.NumberFormat("it-IT", {
+    style: "currency",
+    currency: "EUR"
+  }).format(value || 0);
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+  const date = toDate(value);
+  return date.toLocaleString("it-IT", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function toDate(value) {
+  if (!value) return null;
+  return value?.toDate ? value.toDate() : new Date(value);
+}
+
+function toTimestamp(value) {
+  return value ? Timestamp.fromDate(new Date(value)) : null;
+}
+
+function toLocalInput(date) {
+  const offset = date.getTimezoneOffset();
+  const local = new Date(date.getTime() - offset * 60000);
+  return local.toISOString().slice(0, 16);
+}
+
+function userName(id) {
+  const user = users.find(user => user.id === id);
+  return user ? user.name : "Utente sconosciuto";
+}
+
+function getSession(sessionId) {
+  return sessions.find(session => session.id === sessionId);
+}
+
+function getSessionPlayers(sessionId) {
+  const session = getSession(sessionId);
+  if (!session) return [];
+
+  return (session.playerIds || [])
+    .map(id => users.find(user => user.id === id))
+    .filter(Boolean);
+}
+
+function formatDuration(milliseconds) {
+  if (!milliseconds || milliseconds <= 0) return "0 min";
+
+  const totalMinutes = Math.floor(milliseconds / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (!hours) return `${minutes} min`;
+  return `${hours}h ${minutes}min`;
+}
+
+function sessionDuration(session) {
+  const start = toDate(session.startAt);
+  const end = toDate(session.endAt);
+
+  if (!start || !end) return 0;
+
+  const duration = end.getTime() - start.getTime();
+  return duration > 0 ? duration : 0;
+}
+
+function computeBalances(operationList) {
+  const balances = new Map();
+
+  for (const op of operationList) {
+    const amount = Number(op.amount || 0);
+
+    if (op.type === "win") {
+      balances.set(op.winnerId, (balances.get(op.winnerId) || 0) + amount);
+      continue;
+    }
+
+    if (op.type === "payment") {
+      balances.set(op.payerId, (balances.get(op.payerId) || 0) + amount);
+      balances.set(op.receiverId, (balances.get(op.receiverId) || 0) - amount);
+      continue;
+    }
+
+    balances.set(op.buyerId, (balances.get(op.buyerId) || 0) - amount);
+
+    if (op.sellerId) {
+      balances.set(op.sellerId, (balances.get(op.sellerId) || 0) + amount);
+    }
+  }
+
+  return balances;
+}
+
+function bankTotal(operationList) {
+  const bankSales = operationList
+    .filter(op => op.isBankSeller)
+    .reduce((sum, op) => sum + Number(op.amount || 0), 0);
+
+  const winnings = operationList
+    .filter(op => op.type === "win")
+    .reduce((sum, op) => sum + Number(op.amount || 0), 0);
+
+  return bankSales - winnings;
+}
+
+function settlementProposal(balances) {
+  const debtors = [];
+  const creditors = [];
+
+  for (const [id, amount] of balances.entries()) {
+    if (amount < -0.005) debtors.push({ id, amount: -amount });
+    if (amount > 0.005) creditors.push({ id, amount });
+  }
+
+  debtors.sort((a, b) => b.amount - a.amount);
+  creditors.sort((a, b) => b.amount - a.amount);
+
+  const transfers = [];
+  let i = 0;
+  let j = 0;
+
+  while (i < debtors.length && j < creditors.length) {
+    const debtor = debtors[i];
+    const creditor = creditors[j];
+    const amount = Math.min(debtor.amount, creditor.amount);
+
+    if (amount > 0.005) {
+      transfers.push({
+        from: debtor.id,
+        to: creditor.id,
+        amount
+      });
+    }
+
+    debtor.amount -= amount;
+    creditor.amount -= amount;
+
+    if (debtor.amount <= 0.005) i++;
+    if (creditor.amount <= 0.005) j++;
+  }
+
+  return transfers;
+}
+
+function renderBalanceList(container, balances, includeBank = false, bankAmount = 0) {
+  const entries = [...balances.entries()]
+    .map(([id, amount]) => ({ id, amount }))
+    .sort((a, b) => b.amount - a.amount);
+
+  if (includeBank) {
+    entries.push({ id: "bank", amount: bankAmount, isBank: true });
+  }
+
+  if (!entries.length) {
+    container.innerHTML = `<div class="empty">Nessun dato disponibile.</div>`;
+    return;
+  }
+
+  container.innerHTML = entries.map(entry => {
+    const amount = entry.amount || 0;
+    const cls = amount > 0.005 ? "amount-pos" : amount < -0.005 ? "amount-neg" : "amount-zero";
+    const label = entry.isBank ? "Banco" : userName(entry.id);
+    const status = amount > 0.005 ? "Deve ricevere" : amount < -0.005 ? "Deve dare" : "In pari";
+
+    return `
+      <div class="item">
+        <div>
+          <strong>${label}</strong>
+          <small>${status}</small>
+        </div>
+        <div class="${cls}">${euro(amount)}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderSettlement(container, balances) {
+  const transfers = settlementProposal(balances);
+
+  if (!transfers.length) {
+    container.innerHTML = `<div class="empty">Nessun saldo da sistemare.</div>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <h3>Bonifici consigliati</h3>
+    ${transfers.map(transfer => `
+      <div class="transfer">
+        <strong>${userName(transfer.from)}</strong> deve inviare
+        <strong>${euro(transfer.amount)}</strong> a
+        <strong>${userName(transfer.to)}</strong>
+      </div>
+    `).join("")}
+  `;
+}
+
+function renderSelect(select, items, placeholder) {
+  const current = select.value;
+  select.innerHTML = `<option value="">${placeholder}</option>` +
+    items.map(item => `<option value="${item.id}">${item.label}</option>`).join("");
+  select.value = current;
+}
+
+function renderPlayerCheckboxes(container, selectedIds = []) {
+  if (!users.length) {
+    container.innerHTML = `<div class="empty">Crea prima almeno un utente.</div>`;
+    return;
+  }
+
+  container.innerHTML = users.map(user => `
+    <label style="display:flex;align-items:center;gap:10px;margin:8px 0;">
+      <input type="checkbox" class="player-checkbox" value="${user.id}"
+        ${selectedIds.includes(user.id) ? "checked" : ""}>
+      <span>${user.name}</span>
+    </label>
+  `).join("");
+}
+
+function getSelectedPlayers(container) {
+  return [...container.querySelectorAll(".player-checkbox:checked")]
+    .map(input => input.value);
+}
+
+function renderOperationsPage() {
+  const openSessions = sessions
+    .filter(session => !session.endAt)
+    .sort((a, b) => (b.startAt?.seconds || 0) - (a.startAt?.seconds || 0));
+
+  const allSessions = [...sessions]
+    .sort((a, b) => (b.startAt?.seconds || 0) - (a.startAt?.seconds || 0));
+
+  const sessionItems = allSessions.map(session => ({
+    id: session.id,
+    label: `${formatDate(session.startAt)} — ${session.closed ? "Chiusa" : "Aperta"}`
+  }));
+
+  renderSelect($("op-session"), sessionItems, "Seleziona sessione");
+  renderSelect($("win-session"), sessionItems, "Seleziona sessione");
+  renderSelect($("payment-session"), sessionItems, "Seleziona sessione");
+  renderSelect($("session-debt-select"), sessionItems, "Seleziona sessione");
+
+  const selectedSessionId = $("op-session").value;
+  const sessionPlayers = getSessionPlayers(selectedSessionId);
+
+  renderSelect(
+    $("op-buyer"),
+    sessionPlayers.map(user => ({ id: user.id, label: user.name })),
+    "Seleziona acquirente"
+  );
+
+  renderSelect(
+    $("op-seller"),
+    sessionPlayers.map(user => ({ id: user.id, label: user.name })),
+    "Seleziona venditore"
+  );
+
+  const winSessionId = $("win-session").value;
+  const winPlayers = getSessionPlayers(winSessionId);
+
+  renderSelect(
+    $("win-player"),
+    winPlayers.map(user => ({ id: user.id, label: user.name })),
+    "Seleziona vincitore"
+  );
+
+  const paymentSessionId = $("payment-session").value;
+  const paymentPlayers = getSessionPlayers(paymentSessionId);
+
+  renderSelect(
+    $("payment-payer"),
+    paymentPlayers.map(user => ({ id: user.id, label: user.name })),
+    "Seleziona chi paga"
+  );
+
+  renderSelect(
+    $("payment-receiver"),
+    paymentPlayers.map(user => ({ id: user.id, label: user.name })),
+    "Seleziona chi riceve"
+  );
+
+  const sessionId = $("session-debt-select").value;
+  const sessionOps = operations.filter(op => op.sessionId === sessionId);
+  const balances = computeBalances(sessionOps);
+
+  renderBalanceList($("session-balances"), balances, true, bankTotal(sessionOps));
+  renderSettlement($("session-settlement"), balances);
+
+  const recent = [...operations]
+    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+    .slice(0, 20);
+
+  $("recent-operations").innerHTML = recent.length ? recent.map(op => {
+    let title;
+    let badge = "";
+
+    if (op.type === "payment") {
+      title = `Bonifico: ${userName(op.payerId)} → ${userName(op.receiverId)}`;
+      badge = `<span class="badge bank">Bonifico</span>`;
+    } else if (op.type === "win") {
+      title = `Vincita: ${userName(op.winnerId)}`;
+      badge = `<span class="badge win">Vincita</span>`;
+    } else {
+      title = `${userName(op.buyerId)} → ${op.isBankSeller ? "Banco" : userName(op.sellerId)}`;
+    }
+
+    return `
+      <div class="item">
+        <div>
+          <strong>${title}</strong>
+          <small>${formatDate(op.createdAt)} • ${euro(op.amount)}</small>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${badge}
+          <button class="small danger" data-delete-operation="${op.id}">Elimina</button>
+        </div>
+      </div>
+    `;
+  }).join("") : `<div class="empty">Nessuna operazione registrata.</div>`;
+}
+
+function renderSettingsPage() {
+  renderPlayerCheckboxes($("new-session-players"));
+
+  const selectedSession = sessions.find(session => session.id === $("edit-session-select").value);
+
+  renderSelect(
+    $("edit-session-select"),
+    [...sessions]
+      .sort((a, b) => (b.startAt?.seconds || 0) - (a.startAt?.seconds || 0))
+      .map(session => ({ id: session.id, label: formatDate(session.startAt) })),
+    "Seleziona sessione da modificare"
+  );
+
+  if (selectedSession) {
+    $("edit-session-box").classList.remove("hidden");
+
+    const start = toDate(selectedSession.startAt);
+    const end = toDate(selectedSession.endAt);
+
+    $("edit-start").value = start ? toLocalInput(start) : "";
+    $("edit-end").value = end ? toLocalInput(end) : "";
+
+    renderPlayerCheckboxes($("edit-session-players"), selectedSession.playerIds || []);
+  } else {
+    $("edit-session-box").classList.add("hidden");
+  }
+}
+
+function renderDebtsPage() {
+  const balances = computeBalances(operations);
+  renderBalanceList($("global-balances"), balances, true, bankTotal(operations));
+  renderSettlement($("global-settlement"), balances);
+}
+
+function renderStatsPage() {
+  const balances = computeBalances(operations);
+
+  const moneyRanking = [...balances.entries()]
+    .map(([id, amount]) => ({ id, amount }))
+    .sort((a, b) => b.amount - a.amount);
+
+  $("money-ranking").innerHTML = moneyRanking.length ? moneyRanking.map((entry, index) => `
+    <div class="item">
+      <div>
+        <strong>${index + 1}. ${userName(entry.id)}</strong>
+        <small>Saldo storico</small>
+      </div>
+      <div class="${entry.amount >= 0 ? "amount-pos" : "amount-neg"}">${euro(entry.amount)}</div>
+    </div>
+  `).join("") : `<div class="empty">Nessun dato disponibile.</div>`;
+
+  const attendance = new Map();
+
+  for (const session of sessions) {
+    const duration = sessionDuration(session);
+
+    for (const playerId of session.playerIds || []) {
+      const current = attendance.get(playerId) || {
+        count: 0,
+        totalDuration: 0
+      };
+
+      current.count += 1;
+      current.totalDuration += duration;
+
+      attendance.set(playerId, current);
+    }
+  }
+
+  const attendanceRanking = [...attendance.entries()]
+    .map(([id, data]) => ({ id, ...data }))
+    .sort((a, b) => b.count - a.count || b.totalDuration - a.totalDuration);
+
+  $("attendance-ranking").innerHTML = attendanceRanking.length ? attendanceRanking.map((entry, index) => `
+    <div class="item">
+      <div>
+        <strong>${index + 1}. ${userName(entry.id)}</strong>
+        <small>${entry.count} sessioni • ${formatDuration(entry.totalDuration)} di gioco</small>
+      </div>
+      <div class="amount-pos">${entry.count}</div>
+    </div>
+  `).join("") : `<div class="empty">Nessuna presenza registrata.</div>`;
+
+  const history = [...sessions]
+    .sort((a, b) => (b.startAt?.seconds || 0) - (a.startAt?.seconds || 0));
+
+  $("session-history").innerHTML = history.length ? history.map(session => {
+    const sessionOps = operations.filter(op => op.sessionId === session.id);
+    const total = sessionOps.reduce((sum, op) => sum + Number(op.amount || 0), 0);
+
+    return `
+      <div class="item">
+        <div>
+          <strong>${formatDate(session.startAt)}</strong>
+          <small>
+            ${session.playerIds?.length || 0} giocatori •
+            ${formatDuration(sessionDuration(session))} •
+            ${euro(total)} movimentati
+          </small>
+        </div>
+        <span class="badge ${session.closed ? "closed" : "open"}">
+          ${session.closed ? "Chiusa" : "Aperta"}
+        </span>
+      </div>
+    `;
+  }).join("") : `<div class="empty">Nessuna sessione registrata.</div>`;
+}
+
+function renderAll() {
+  renderOperationsPage();
+  renderSettingsPage();
+  renderDebtsPage();
+  renderStatsPage();
+}
+
+function showPage(page) {
+  const protectedPages = ["operations", "settings", "debts"];
+
+  if (!currentUser && protectedPages.includes(page)) {
+    page = "login";
+  }
+
+  for (const section of document.querySelectorAll("main section")) {
+    section.classList.add("hidden");
+  }
+
+  $(`page-${page}`).classList.remove("hidden");
+
+  for (const button of document.querySelectorAll("nav button")) {
+    button.classList.toggle("active", button.dataset.page === page);
+  }
+}
+
+function updateAuthUi() {
+  const loggedIn = Boolean(currentUser);
+
+  $("logout-button").classList.toggle("hidden", !loggedIn);
+
+  for (const button of document.querySelectorAll("nav button")) {
+    const isProtected = ["operations", "settings", "debts"].includes(button.dataset.page);
+    button.classList.toggle("locked", !loggedIn && isProtected);
+  }
+
+  if (loggedIn) {
+    showPage("operations");
+  } else {
+    showPage("stats");
+  }
+}
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+$("bank-toggle").addEventListener("click", () => {
+  const isOn = $("bank-switch").classList.toggle("on");
+  $("seller-box").classList.toggle("hidden", isOn);
+});
+
+$("op-session").addEventListener("change", renderOperationsPage);
+$("win-session").addEventListener("change", renderOperationsPage);
+$("payment-session").addEventListener("change", renderOperationsPage);
+$("session-debt-select").addEventListener("change", renderOperationsPage);
+
+$("login-button").addEventListener("click", async () => {
+  const email = $("login-email").value.trim();
+  const password = $("login-password").value;
+  const error = $("login-error");
+
+  error.textContent = "";
+
+  if (!email || !password) {
+    error.textContent = "Inserisci email e password.";
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    $("login-password").value = "";
+    toast("Accesso effettuato.");
+  } catch (err) {
+    error.textContent = "Email o password non valide.";
+    console.error(err);
+  }
+});
+
+$("logout-button").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    toast("Sei uscito.");
+  } catch (error) {
+    toast("Errore durante il logout.");
+    console.error(error);
+  }
+});
+
+$("save-user").addEventListener("click", async () => {
+  if (!currentUser) return toast("Accedi per creare un utente.");
+
+  const name = $("user-name").value.trim();
+  const joined = $("user-joined").value;
+
+  if (!name) return toast("Inserisci il nome dell’utente.");
+
+  try {
+    await addDoc(usersCol, {
+      name,
+      joinedAt: toTimestamp(joined),
+      createdAt: serverTimestamp()
+    });
+
+    $("user-name").value = "";
+    $("user-joined").value = "";
+    toast("Utente creato.");
+  } catch (error) {
+    toast("Errore: controlla le regole Firestore.");
+    console.error(error);
+  }
+});
+
+$("quick-session").addEventListener("click", () => {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  $("session-start").value = now.toISOString().slice(0, 16);
+  toast("Data e ora di inizio impostate adesso.");
+});
+
+$("save-session").addEventListener("click", async () => {
+  if (!currentUser) return toast("Accedi per creare una sessione.");
+
+  const start = $("session-start").value;
+  const end = $("session-end").value;
+  const playerIds = getSelectedPlayers($("new-session-players"));
+
+  if (!start) return toast("Inserisci data e ora di inizio.");
+  if (!playerIds.length) return toast("Seleziona almeno un giocatore.");
+
+  try {
+    await addDoc(sessionsCol, {
+      startAt: toTimestamp(start),
+      endAt: toTimestamp(end),
+      playerIds,
+      closed: Boolean(end),
+      createdAt: serverTimestamp()
+    });
+
+    $("session-start").value = "";
+    $("session-end").value = "";
+    renderPlayerCheckboxes($("new-session-players"));
+    toast("Sessione creata.");
+  } catch (error) {
+    toast("Errore: controlla le regole Firestore.");
+    console.error(error);
+  }
+});
+
+$("edit-session-select").addEventListener("change", renderSettingsPage);
+
+$("update-session").addEventListener("click", async () => {
+  if (!currentUser) return toast("Accedi per modificare una sessione.");
+
+  const id = $("edit-session-select").value;
+  if (!id) return;
+
+  const start = $("edit-start").value;
+  const end = $("edit-end").value;
+  const playerIds = getSelectedPlayers($("edit-session-players"));
+
+  if (!start) return toast("Inserisci la data di inizio.");
+  if (!playerIds.length) return toast("Seleziona almeno un giocatore.");
+
+  try {
+    await updateDoc(doc(db, "sessions", id), {
+      startAt: toTimestamp(start),
+      endAt: toTimestamp(end),
+      playerIds,
+      closed: Boolean(end)
+    });
+
+    toast("Sessione aggiornata.");
+  } catch (error) {
+    toast("Errore: controlla le regole Firestore.");
+    console.error(error);
+  }
+});
+
+$("close-session").addEventListener("click", async () => {
+  if (!currentUser) return toast("Accedi per chiudere una sessione.");
+
+  const id = $("edit-session-select").value;
+  if (!id) return;
+
+  const end = $("edit-end").value || new Date().toISOString().slice(0, 16);
+
+  try {
+    await updateDoc(doc(db, "sessions", id), {
+      endAt: toTimestamp(end),
+      closed: true
+    });
+
+    toast("Sessione chiusa.");
+  } catch (error) {
+    toast("Errore: controlla le regole Firestore.");
+    console.error(error);
+  }
+});
+
+$("save-operation").addEventListener("click", async () => {
+  if (!currentUser) {
+    $("operation-error").textContent = "Accedi per registrare un’operazione.";
+    return;
+  }
+
+  const sessionId = $("op-session").value;
+  const amount = parseFloat($("op-amount").value);
+  const buyerId = $("op-buyer").value;
+  const isBankSeller = $("bank-switch").classList.contains("on");
+  const sellerId = isBankSeller ? null : $("op-seller").value;
+
+  const error = $("operation-error");
+  error.textContent = "";
+
+  if (!sessionId) return error.textContent = "Seleziona una sessione.";
+  if (!amount || amount <= 0) return error.textContent = "Inserisci un importo valido.";
+  if (!buyerId) return error.textContent = "Seleziona l’acquirente.";
+  if (!isBankSeller && !sellerId) return error.textContent = "Seleziona il venditore oppure attiva il Banco.";
+
+  try {
+    await addDoc(operationsCol, {
+      sessionId,
+      type: "buy",
+      amount,
+      buyerId,
+      sellerId,
+      isBankSeller,
+      createdAt: serverTimestamp()
+    });
+
+    $("op-amount").value = "";
+    toast("Operazione registrata.");
+  } catch (err) {
+    error.textContent = "Errore nel salvataggio. Controlla le regole Firestore.";
+    console.error(err);
+  }
+});
+
+$("save-win").addEventListener("click", async () => {
+  if (!currentUser) {
+    $("win-error").textContent = "Accedi per registrare una vincita.";
+    return;
+  }
+
+  const sessionId = $("win-session").value;
+  const winnerId = $("win-player").value;
+  const amount = parseFloat($("win-amount").value);
+
+  const error = $("win-error");
+  error.textContent = "";
+
+  if (!sessionId) return error.textContent = "Seleziona una sessione.";
+  if (!winnerId) return error.textContent = "Seleziona il giocatore vincitore.";
+  if (!amount || amount <= 0) return error.textContent = "Inserisci un importo valido.";
+
+  try {
+    await addDoc(operationsCol, {
+      sessionId,
+      type: "win",
+      amount,
+      winnerId,
+      createdAt: serverTimestamp()
+    });
+
+    $("win-amount").value = "";
+    toast("Vincita registrata.");
+  } catch (err) {
+    error.textContent = "Errore nel salvataggio. Controlla le regole Firestore.";
+    console.error(err);
+  }
+});
+
+$("save-payment").addEventListener("click", async () => {
+  if (!currentUser) {
+    $("payment-error").textContent = "Accedi per registrare un bonifico.";
+    return;
+  }
+
+  const sessionId = $("payment-session").value;
+  const payerId = $("payment-payer").value;
+  const receiverId = $("payment-receiver").value;
+  const amount = parseFloat($("payment-amount").value);
+
+  const error = $("payment-error");
+  error.textContent = "";
+
+  if (!sessionId) return error.textContent = "Seleziona una sessione.";
+  if (!payerId) return error.textContent = "Seleziona chi paga.";
+  if (!receiverId) return error.textContent = "Seleziona chi riceve.";
+  if (payerId === receiverId) return error.textContent = "Seleziona due giocatori diversi.";
+  if (!amount || amount <= 0) return error.textContent = "Inserisci un importo valido.";
+
+  try {
+    await addDoc(operationsCol, {
+      sessionId,
+      type: "payment",
+      amount,
+      payerId,
+      receiverId,
+      createdAt: serverTimestamp()
+    });
+
+    $("payment-amount").value = "";
+    toast("Bonifico registrato.");
+  } catch (err) {
+    error.textContent = "Errore nel salvataggio. Controlla le regole Firestore.";
+    console.error(err);
+  }
+});
+
+document.addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete-operation]");
+  if (!button) return;
+
+  if (!currentUser) return toast("Accedi per eliminare un’operazione.");
+
+  const id = button.dataset.deleteOperation;
+
+  if (!confirm("Eliminare definitivamente questa operazione?")) return;
+
+  try {
+    await deleteDoc(doc(db, "operations", id));
+    toast("Operazione eliminata.");
+  } catch (error) {
+    toast("Errore nell’eliminazione.");
+    console.error(error);
+  }
+});
+
+onSnapshot(usersCol, snapshot => {
+  users = snapshot.docs.map(document => ({ id: document.id, ...document.data() }))
+    .sort((a, b) => a.name.localeCompare(b.name, "it"));
+  renderAll();
+});
+
+onSnapshot(sessionsCol, snapshot => {
+  sessions = snapshot.docs.map(document => ({ id: document.id, ...document.data() }));
+  renderAll();
+});
+
+onSnapshot(operationsCol, snapshot => {
+  operations = snapshot.docs.map(document => ({ id: document.id, ...document.data() }));
+  renderAll();
+});
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  updateAuthUi();
+});
+</script>
+
+</body>
+</html>
